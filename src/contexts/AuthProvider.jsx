@@ -1,141 +1,33 @@
-import {
-  useEffect,
-  useState
-} from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "../services/supabase";
+import { AuthContext } from "./AuthContext";
 
-import {
-  supabase
-} from "../lib/supabase";
-
-import {
-  useSupabaseAuth
-} from "../hooks/useSupabaseAuth";
-
-import AuthContext from "./AuthContext";
-
-
-function AuthProvider({
-  children
-}) {
-
-  const [
-    user,
-    setUser
-  ] = useState(null);
-
-
-  const [
-    loading,
-    setLoading
-  ] = useState(true);
-
-
-  const {
-    login,
-    register,
-    logout
-  } = useSupabaseAuth();
-
+export default function AuthProvider({ children }) {
+  const [session, setSession] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setLoading(false);
+    });
 
-    let mounted = true;
+    const { data } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession);
+    });
 
-
-    const loadSession =
-      async () => {
-
-        const {
-          data,
-          error
-        } = await supabase.auth.getSession();
-
-
-        if (error) {
-
-          console.error(
-            "Error obteniendo sesión:",
-            error
-          );
-
-        }
-
-
-        if (mounted) {
-
-          setUser(
-            data?.session?.user ||
-            null
-          );
-
-          setLoading(false);
-
-        }
-
-      };
-
-
-    loadSession();
-
-
-    const {
-      data
-    } = supabase.auth.onAuthStateChange(
-
-      (
-        event,
-        session
-      ) => {
-
-        setUser(
-          session?.user ||
-          null
-        );
-
-      }
-
-    );
-
-
-    return () => {
-
-      mounted = false;
-
-      data.subscription.unsubscribe();
-
-    };
-
+    return () => data.subscription.unsubscribe();
   }, []);
 
-
   const value = {
-
-    user,
-
-    login,
-
-    register,
-
-    logout,
-
-    loading
-
+    session,
+    user: session?.user ?? null,
+    loading,
+    signIn: (email, password) =>
+      supabase.auth.signInWithPassword({ email, password }),
+    signUp: (email, password) => supabase.auth.signUp({ email, password }),
+    signOut: () => supabase.auth.signOut(),
   };
 
-
-  return (
-
-    <AuthContext.Provider
-      value={value}
-    >
-
-      {children}
-
-    </AuthContext.Provider>
-
-  );
-
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
-
-
-export default AuthProvider;

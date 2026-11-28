@@ -1,151 +1,95 @@
 import { useState } from "react";
-
-import {
-  useNavigate
-} from "react-router-dom";
-
-import {
-  useAuth
-} from "../hooks/useAuth";
-
+import { Navigate } from "react-router-dom";
+import useAuth from "../hooks/useAuth";
 import "./Login.css";
 
+export default function Login() {
+  const { user, signIn, signUp } = useAuth();
+  const [mode, setMode] = useState("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
+  const [busy, setBusy] = useState(false);
 
-function Login() {
+  if (user) return <Navigate to="/" replace />;
 
-  const navigate =
-    useNavigate();
+  const isLogin = mode === "login";
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setInfo("");
+    setBusy(true);
 
-  const {
-    login
-  } = useAuth();
+    const { data, error: err } = isLogin
+      ? await signIn(email, password)
+      : await signUp(email, password);
 
+    setBusy(false);
 
-  const [email, setEmail] =
-    useState("");
-
-
-  const [password, setPassword] =
-    useState("");
-
-
-  const [error, setError] =
-    useState("");
-
-
-  const handleLogin =
-    async (event) => {
-
-      event.preventDefault();
-
-      setError("");
-
-
-      try {
-
-        await login(
-          email,
-          password
-        );
-
-
-        navigate("/missions");
-
-
-      } catch {
-
-        setError(
-          "Correo o contraseÃ±a incorrectos."
-        );
-
-      }
-
-    };
-
+    if (err) {
+      setError(err.message);
+      return;
+    }
+    if (!isLogin && !data.session) {
+      setInfo("Cuenta creada. Revisa tu correo para confirmarla.");
+    }
+  };
 
   return (
-
-    <div className="login-container">
-
-      <div className="login-card">
-
-        <span className="login-label">
-          PARCIAL 2
-        </span>
-
-
-        <h1>
-          Misiones
-        </h1>
-
-
-        <p className="login-description">
-          Completa las misiones y demuestra
-          las capacidades de tu dispositivo.
-        </p>
-
-
-        <form onSubmit={handleLogin}>
-
-          <input
-            type="email"
-            placeholder="Ingrese su correo"
-            value={email}
-            onChange={(event) =>
-              setEmail(
-                event.target.value
-              )
-            }
-            required
-          />
-
-
-          <input
-            type="password"
-            placeholder="Ingrese su contraseÃ±a"
-            value={password}
-            onChange={(event) =>
-              setPassword(
-                event.target.value
-              )
-            }
-            required
-          />
-
-
-          <button type="submit">
-            Iniciar sesiÃ³n
-          </button>
-
-
-          <button
-            type="button"
-            onClick={() =>
-              navigate("/register")
-            }
-          >
-            Crear una cuenta
-          </button>
-
-        </form>
-
-
-        {error && (
-
-          <p className="login-error">
-            {error}
-          </p>
-
-        )}
-
+    <main className="login">
+      <div className="login-hero">
+        <span className="login-pin">📍</span>
+        <h1>Campus Alerta</h1>
+        <p>Reporta puntos del campus que necesitan atención.</p>
       </div>
 
-    </div>
+      <form className="login-card" onSubmit={handleSubmit}>
+        <h2>{isLogin ? "Ingresar" : "Crear cuenta"}</h2>
 
+        <label>
+          Correo
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoComplete="email"
+          />
+        </label>
+
+        <label>
+          Contraseña
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={6}
+            autoComplete={isLogin ? "current-password" : "new-password"}
+          />
+        </label>
+
+        {error && <p className="msg msg-error">{error}</p>}
+        {info && <p className="msg msg-info">{info}</p>}
+
+        <button className="btn" type="submit" disabled={busy}>
+          {busy ? "Un momento…" : isLogin ? "Entrar" : "Registrarme"}
+        </button>
+
+        <button
+          type="button"
+          className="link"
+          onClick={() => {
+            setMode(isLogin ? "register" : "login");
+            setError("");
+            setInfo("");
+          }}
+        >
+          {isLogin ? "¿No tienes cuenta? Regístrate" : "¿Ya tienes cuenta? Ingresa"}
+        </button>
+      </form>
+    </main>
   );
-
 }
-
-
-export default Login;
