@@ -1,0 +1,57 @@
+.nr { min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); }
+
+.nr-head { background: var(--green-900); color: #fff; padding: 20px 20px 16px; }
+.nr-head h1 { margin: 0 0 14px; font-size: 20px; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
+.steps li { flex: 1; display: flex; align-items: center; gap: 6px; font-size: 12px; opacity: 0.55; }
+.steps li span {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.2); font-weight: 700;
+}
+.steps li.on, .steps li.done { opacity: 1; }
+.steps li.on span { background: var(--amber); color: #2b1d00; }
+.steps li.done span { background: var(--green-600); }
+
+.nr-body { flex: 1; padding: 20px; }
+.nr-card { display: flex; flex-direction: column; gap: 14px; }
+.nr-card h2 { margin: 0; font-size: 20px; }
+.nr-row { display: flex; gap: 10px; }
+.nr-row .btn { flex: 1; }
+
+.nr-footer {
+  display: flex; gap: 10px; background: #fff;
+  padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+.nr-footer .btn { flex: 1; }
+.btn-ghost { background: transparent; color: var(--text); border: 1.5px solid var(--line); }
+
+.bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar i {
+  display: block; height: 100%; background: var(--green-600);
+  transform-origin: left; animation: fill 3s linear forwards;
+}
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font: inherit; font-weight: 600; padding: 10px 16px; cursor: pointer;
+  border-radius: 99px; border: 1.5px solid var(--line); background: #fff;
+}
+.chip-on { background: var(--green-900); color: #fff; border-color: var(--green-900); }
+
+.nr-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.nr-field textarea {
+  font: inherit; font-weight: 400; color: var(--text); resize: none;
+  padding: 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff;
+}
+.nr-field textarea:focus { outline: none; border-color: var(--green-600); }
+.nr-field small { align-self: flex-end; font-weight: 400; }
+
+.nr-done { align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 32px; }
+.nr-check {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: var(--green-600); color: #fff; font-size: 38px;
+  display: grid; place-items: center;
+}

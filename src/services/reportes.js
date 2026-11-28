@@ -8,3 +8,13 @@ export async function fetchReportes() {
   if (error) throw error;
   return data;
 }
+
+export async function insertReporte(reporte) {
+  const { data, error } = await supabase
+    .from("reportes")
+    .insert(reporte)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}

@@ -5,9 +5,9 @@ import useAuth from "../hooks/useAuth";
 import usePoint from "../hooks/usePoint";
 import useReportes from "../hooks/useReportes";
 import "./MapPage.css";
+import { useNavigate } from "react-router-dom";
 
 const CAMPUS = [3.3517, -76.5227]; // centro inicial aproximado; ajústalo a tu campus
-
 const pinIcon = L.divIcon({
   className: "pin",
   html: "<span></span>",
@@ -51,7 +51,9 @@ export default function MapPage() {
 
   const pointId = point?.id;
   const busy = status === "locating" || status === "fetching";
+    const navigate = useNavigate();
 
+    
   useEffect(() => {
     const map = L.map(containerRef.current, {
       zoomControl: false,
@@ -153,7 +155,10 @@ export default function MapPage() {
           )}
           <button className="btn btn-amber" onClick={locate} disabled={busy}>
             Ubicarme
-          </button>
+          </button><button className="btn" onClick={() => navigate("/nuevo")}>
+            Nuevo reporte
+            </button>
+
         </div>
       </section>
     </div>
